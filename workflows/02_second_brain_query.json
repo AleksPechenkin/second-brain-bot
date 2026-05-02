@@ -1,0 +1,339 @@
+{
+  "name": "Second Brain — Query",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ba31caca-6a2f-4afa-9aea-f7f95d8627c8",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "query_text",
+              "value": "={{ ($json.text_in || $json.text || \"\").trim().replace(/^\\?\\s*/, \"\") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b9c899fa-5aaa-4d91-af92-7449a6674539",
+      "name": "Set: Build query_text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ !!($json.sheet_id || \"\") }}",
+              "value2": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6e4ba10b-2f6d-4374-9002-04a375898d48",
+      "name": "IF: Has sheet_id?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "answer_text",
+              "value": "Ошибка: не найден sheet_id пользователя. Передай sheet_id в сабфлоу (из users Data Table) или добавь шаг получения sheet_id до вызова этого workflow."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "529125e0-13a4-4f3a-9892-ac575d356706",
+      "name": "Set: No sheet_id error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        448,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.sheet_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Хранилище",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "e7492733-52eb-41ba-b600-61ab96a13702",
+      "name": "Google Sheets: Read Хранилище",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        448,
+        -16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json);\n\nfunction pick(obj, keys) {\n  for (const k of keys) {\n    if (obj?.[k] != null && String(obj[k]).trim() !== \"\") return String(obj[k]);\n  }\n  return \"\";\n}\n\nconst items = rows.map(r => {\n  const title = pick(r, [\"название\", \"title\", \"Name\"]);\n  const body  = pick(r, [\"заметка\", \"body\", \"Note\"]);\n  const tags  = pick(r, [\"теги\", \"tags\", \"tags_csv\"]);\n  const dt    = pick(r, [\"дата\", \"created_at\", \"Added\", \"Добавлено\"]);\n  return `- ${dt ? `[${dt}] ` : \"\"}${title || \"(без названия)\"}${tags ? ` #${tags}` : \"\"}\\n  ${body}`.trim();\n});\n\n// Ограничим контекст, чтобы не взорвать токены\nconst MAX_ITEMS = 200;\nconst clipped = items.slice(-MAX_ITEMS);\n\nconst knowledge_context = clipped.join(\"\\n\\n\");\n\nreturn [{\n  json: {\n    knowledge_context,\n    knowledge_count: rows.length,\n    knowledge_used: clipped.length,\n    query_text: $json.query_text,\n    tg_id: $json.tg_id,\n    chat_id: $json.chat_id,\n    sheet_id: $json.sheet_id,\n    sheet_url: $json.sheet_url\n  }\n}];"
+      },
+      "id": "1a62c4be-d9ac-4d15-b423-cd75ecd55867",
+      "name": "Code: Build knowledge_context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "openai_model",
+              "value": "gpt-4o"
+            },
+            {
+              "name": "openai_system",
+              "value": "Ты помощник «Второй мозг». Ниже в этом сообщении я передам полную выгрузку данных из личной таблицы пользователя (все строки, которые бот сохранил ранее).  Твоя задача:  Ответить на вопрос пользователя, опираясь только на данные из этой выгрузки.  Ничего не выдумывать и не добавлять факты “от себя”.  Если в таблице нет нужной информации — прямо скажи, что не нашёл, и уточни, каких данных не хватает или как лучше переформулировать запрос, чтобы найти.  Формат ответа:  Короткий, понятный ответ по сути.  В конце — блок «Источники»: список 3–10 наиболее релевантных записей из таблицы (формат: дата — название)."
+            },
+            {
+              "name": "text_in",
+              "value": "={{ $item(0).$node[\"IF: Has sheet_id?\"].json.text_in }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "49b13c7a-1571-4f5f-a278-954d42957eb0",
+      "name": "Set: Prompt parts",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"model\": $json.openai_model || \"gpt-4o-mini\",\n  \"temperature\": 0.2,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": $json.openai_system\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Вопрос пользователя:\\n\" + ($json.query_text || $json.text_in || \"\") +\n        \"\\n\\nДанные из таблицы (выгрузка):\\n\" + ($json.knowledge_context || \"\")\n    }\n  ]\n} }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "ba0492f5-3c46-46e6-9f34-8d26da34e3fa",
+      "name": "HTTP: OpenAI Chat Completions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1088,
+        -16
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json;\nconst answer = r?.choices?.[0]?.message?.content || \"\";\nreturn [{ json: { answer_text: answer.trim() } }];"
+      },
+      "id": "f977f544-48d2-41e7-b385-5789a3237b86",
+      "name": "Code: Extract answer_text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "boolean": [
+            {
+              "name": "is_query",
+              "value": true
+            }
+          ],
+          "string": [
+            {
+              "name": "answer_text",
+              "value": "={{ $json.answer_text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5235783d-412c-454d-809e-620431be124e",
+      "name": "Set: Final output (answer)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        -16
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Set: Build query_text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Build query_text": {
+      "main": [
+        [
+          {
+            "node": "IF: Has sheet_id?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Has sheet_id?": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Read Хранилище",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set: No sheet_id error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Read Хранилище": {
+      "main": [
+        [
+          {
+            "node": "Code: Build knowledge_context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Build knowledge_context": {
+      "main": [
+        [
+          {
+            "node": "Set: Prompt parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Prompt parts": {
+      "main": [
+        [
+          {
+            "node": "HTTP: OpenAI Chat Completions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: OpenAI Chat Completions": {
+      "main": [
+        [
+          {
+            "node": "Code: Extract answer_text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Extract answer_text": {
+      "main": [
+        [
+          {
+            "node": "Set: Final output (answer)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "id": "EXttFvY5_0V9VLIc_CcWn",
+  "tags": []
+}

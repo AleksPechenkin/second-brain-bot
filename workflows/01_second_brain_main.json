@@ -1,0 +1,4330 @@
+{
+  "name": "Second Brain — Main",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        -864
+      ],
+      "id": "c899d180-6c43-4bf9-b3c0-664f56a0444a",
+      "name": "Пришло сообщение",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "340c794a-9f79-4dbe-a4cb-daa4438e77a9",
+              "name": "=tg_id",
+              "value": "={{$json.message.from.id.toString()}}",
+              "type": "string"
+            },
+            {
+              "id": "6251db0c-5d68-4c06-a644-04222dcb4d9c",
+              "name": "=chat_id",
+              "value": "={{$json.message.chat.id.toString()}}",
+              "type": "string"
+            },
+            {
+              "id": "45da8690-a370-42be-8205-bdc5d7de2b0b",
+              "name": "=text",
+              "value": "={{ ($json.message?.text || $json.message?.caption || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "4e3df307-ce2a-4422-bec2-0260fa8fb044",
+              "name": "is_voice",
+              "value": "={{ !!$json.message?.voice?.file_id }}",
+              "type": "boolean"
+            },
+            {
+              "id": "fb43ea52-436f-4fa4-86c3-a84d573ce3b3",
+              "name": "voice_file_id",
+              "value": "={{ $json.message?.voice?.file_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "36b2b38f-c487-493d-95b1-bb32e1300776",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        -864
+      ],
+      "id": "9d0c39c2-5cc0-4d9d-9585-db6b6fcbcf54",
+      "name": "Normalize"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5cb62165-7909-4cc6-bd4a-30bb219c9c73",
+              "leftValue": "={{ !!$json.tg_id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        832,
+        -880
+      ],
+      "id": "6c7cc82c-3976-414a-9b2b-f50a569a4dac",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3c4eff6f-b63b-4c07-9fa1-15c79c0c5ce4",
+              "name": "user",
+              "value": "={{$node[\"getinf\"].json}}",
+              "type": "object"
+            },
+            {
+              "id": "ef0b9b48-9bbe-4b13-bb90-46e4e7ef6e41",
+              "name": "tg_id",
+              "value": "={{$node[\"Normalize\"].json.tg_id}}",
+              "type": "number"
+            },
+            {
+              "id": "405e6c1b-99c3-4d02-840c-cad81fad1f3e",
+              "name": "chat_id",
+              "value": "={{$node[\"Normalize\"].json.chat_id}}",
+              "type": "number"
+            },
+            {
+              "id": "a0a427e7-5979-42a6-918f-f9ea2686b558",
+              "name": "text",
+              "value": "={{$node[\"Normalize\"].json.text}}",
+              "type": "string"
+            },
+            {
+              "id": "6ca8fa2b-24b6-4310-b0d0-e2f4c7a673eb",
+              "name": "onboarding_step",
+              "value": "={{ $json.onboarding_step }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        -976
+      ],
+      "id": "6744c11d-56a1-4b2e-9833-b9782612f36b",
+      "name": "Load User"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "YjV4UWt3wuSvfSlR",
+          "mode": "list",
+          "cachedResultName": "users",
+          "cachedResultUrl": "/projects/oHeT24FArsPcBi1t/datatables/YjV4UWt3wuSvfSlR"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tg_id": "={{$json.tg_id}}",
+            "chat_id": "={{$json.chat_id}}",
+            "plan": "trial",
+            "created_at": "={{new Date().toISOString()}}",
+            "trial_ends_at": "={{new Date(Date.now() + 7*24*60*60*1000).toISOString()}}",
+            "quota_left": 50,
+            "paid_until": "null",
+            "onboarding_step": "welcome"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tg_id",
+              "displayName": "tg_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "plan",
+              "displayName": "plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "trial_ends_at",
+              "displayName": "trial_ends_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "quota_left",
+              "displayName": "quota_left",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paid_until",
+              "displayName": "paid_until",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sheet_id",
+              "displayName": "sheet_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sheet_url",
+              "displayName": "sheet_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "onboarding_step",
+              "displayName": "onboarding_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sheet_name_pending",
+              "displayName": "sheet_name_pending",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "optimizeBulk": false
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        -784
+      ],
+      "id": "f4d9ed39-1283-4476-bc45-14524e703fc1",
+      "name": "Создаем пользователя"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d19e9ed4-ef9f-4a4c-bb66-b2fc394e23ac",
+              "name": "tg_id",
+              "value": "={{$node[\"Normalize\"].json.tg_id}}",
+              "type": "string"
+            },
+            {
+              "id": "a2c169b4-a42f-4580-8b90-da4a534cf126",
+              "name": "chat_id",
+              "value": "={{$node[\"Normalize\"].json.chat_id}}",
+              "type": "string"
+            },
+            {
+              "id": "9fb491ee-c256-47eb-a807-f1f4dea645f5",
+              "name": "is_new_user",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1152,
+        -784
+      ],
+      "id": "ea14f679-b7a5-4aa6-a54d-2a10a3ca46b0",
+      "name": "Prepare New User"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3c4eff6f-b63b-4c07-9fa1-15c79c0c5ce4",
+              "name": "user",
+              "value": "={{$node[\"Prepare New User\"].json}}",
+              "type": "object"
+            },
+            {
+              "id": "ef0b9b48-9bbe-4b13-bb90-46e4e7ef6e41",
+              "name": "tg_id",
+              "value": "={{$node[\"Normalize\"].json.tg_id}}",
+              "type": "number"
+            },
+            {
+              "id": "405e6c1b-99c3-4d02-840c-cad81fad1f3e",
+              "name": "chat_id",
+              "value": "={{$node[\"Normalize\"].json.chat_id}}",
+              "type": "number"
+            },
+            {
+              "id": "a0a427e7-5979-42a6-918f-f9ea2686b558",
+              "name": "text",
+              "value": "={{$node[\"Normalize\"].json.text}}",
+              "type": "string"
+            },
+            {
+              "id": "5c3e2f3c-ea21-4369-b6bf-bc339a669b08",
+              "name": "onboarding_step",
+              "value": "={{ $json.onboarding_step }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        -784
+      ],
+      "id": "1308d422-27fb-4bd1-b7f1-f35f39d83b1a",
+      "name": "Load User1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1712,
+        -1200
+      ],
+      "id": "1c8f83f6-95b8-4e88-9592-e1bb3811e177",
+      "name": "соединяем ветки"
+    },
+    {
+      "parameters": {
+        "content": "в этой ветке пользователь уже существует",
+        "height": 80,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1232,
+        -1088
+      ],
+      "typeVersion": 1,
+      "id": "219d5d62-487d-4e5b-a6a5-c769cc490e6e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "В этой ветке создаем пользователя",
+        "height": 80,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1248,
+        -592
+      ],
+      "typeVersion": 1,
+      "id": "fb345e93-7366-470c-831e-c0e3132e283e",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a6c75deb-bdbc-49f1-8eec-8baaec8c2afb",
+              "name": "now_iso",
+              "value": "={{$now.toISO()}}",
+              "type": "string"
+            },
+            {
+              "id": "02961998-1612-4101-925c-92510915ba58",
+              "name": "trial_ends_at",
+              "value": "={{$json.user.trial_ends_at || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "a87d5b80-c9c2-464b-9fcf-3248a7cb4bbe",
+              "name": "paid_until",
+              "value": "={{ $json.user.paid_until && $json.user.paid_until !== \"null\" ? $json.user.paid_until : \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "a406b2b9-0157-436a-a935-980ca2cfcea1",
+              "name": "quota_left",
+              "value": "={{$json.user.quota_left ?? 0}}",
+              "type": "number"
+            },
+            {
+              "id": "ffcdbc4e-14d2-4770-abe8-a05e3cf3eb3a",
+              "name": "trial_active",
+              "value": "={{\n  $json.user.plan === 'trial'\n  && $json.user.trial_ends_at\n  && Date.parse($json.user.trial_ends_at) > Date.now()\n}}",
+              "type": "boolean"
+            },
+            {
+              "id": "e4832ce5-2e62-4294-8db2-9f950df5e685",
+              "name": "paid_active",
+              "value": "={{\n  $json.user.plan === 'paid'\n  && $json.user.paid_until\n  && $json.user.paid_until !== \"null\"\n  && Date.parse($json.user.paid_until) > Date.now()\n}}",
+              "type": "boolean"
+            },
+            {
+              "id": "390e0583-44ae-40d9-98f6-8de8c2238356",
+              "name": "has_quota",
+              "value": "={{ Number($json.user.quota_left ?? 0) > 0 }}",
+              "type": "boolean"
+            },
+            {
+              "id": "4674ac78-d3db-42ac-ba6a-cf0c033aaa53",
+              "name": "=access_granted",
+              "value": "={{\n  (\n    $json.user.plan === 'paid'\n    && $json.user.paid_until\n    && Date.parse($json.user.paid_until) > Date.now()\n  )\n  ||\n  (\n    $json.user.plan === 'trial'\n    && $json.user.trial_ends_at\n    && Date.parse($json.user.trial_ends_at) > Date.now()\n    && Number($json.user.quota_left ?? 0) > 0\n  )\n}}",
+              "type": "boolean"
+            },
+            {
+              "id": "c4c94450-b50c-47b5-84f6-25bb803e5dc6",
+              "name": "block_reason",
+              "value": "={{\n  $json.paid_active ? \"\" :\n  !$json.trial_active ? \"trial_ended\" :\n  !$json.has_quota ? \"quota_exceeded\" :\n  \"unknown\"\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2400,
+        -208
+      ],
+      "id": "998ddcc8-78cd-4a89-8938-03daf3ea18e1",
+      "name": "Billing Context"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YjV4UWt3wuSvfSlR",
+          "mode": "list",
+          "cachedResultName": "users",
+          "cachedResultUrl": "/projects/oHeT24FArsPcBi1t/datatables/YjV4UWt3wuSvfSlR"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tg_id",
+              "keyValue": "={{$node[\"Normalize\"].json.tg_id}}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        384,
+        -976
+      ],
+      "id": "11273219-52a0-4d84-ad41-97417fe1870d",
+      "name": "getinf",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17dae74a-1939-488e-846c-66a237ecc245",
+              "name": "block_reason",
+              "value": "={{   $json.paid_active ? \"\" :   !$json.trial_active ? \"trial_ended\" :   !$json.has_quota ? \"quota_exceeded\" :   \"unknown\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2624,
+        -208
+      ],
+      "id": "15779869-4ea2-435e-b7c8-d880aed5f283",
+      "name": "Billing Decision"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d10b2326-9a47-4581-b454-e5008d1fd841",
+              "leftValue": "={{ $json.access_granted === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2848,
+        -208
+      ],
+      "id": "0d574246-115a-4087-87e1-92d23c1940b5",
+      "name": "If аккаунт оплачен"
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json.chat_id}}",
+        "text": "={{\n  $json.block_reason === \"trial_ended\"\n    ? \"⏳ Триал закончился.\\n\\nЕсли понравился второй мозг, то оформи подписку дорогой коллега ⭐️\\n\\nНапиши /pay\"\n  : $json.block_reason === \"quota_exceeded\"\n    ? \"📉 Лимит сообщений в триале закончился.\\n\\nЧтобы продолжить — оформи подписку ⭐️\\n\\nНапиши /pay\"\n  : \"⛔️ Подписка закончилась.\\n\\nНапиши /pay, коллега, для оформления подписки на Второй мозг.\"\n}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3072,
+        112
+      ],
+      "id": "eb1c2c5d-44ab-415e-bc87-ba94e5a35962",
+      "name": "Сообщение. Кончился оплаченный период",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "05009ed1-a8b9-436d-bb19-fa9bda045963",
+              "leftValue": "={{ ($json.text || \"\").trim().toLowerCase() === \"/pay\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2176,
+        -304
+      ],
+      "id": "bb604ac4-8b38-4a30-8508-006c295ae900",
+      "name": "Обработчик команд"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "=⭐️ Подписка «Второй мозг»\n\nВыбери срок:\n• 30 дней — 599 ⭐️\n• 3 месяца — 1499 ⭐️\n• 1 год — 4999 ⭐️",
+        "replyMarkup": "={\n  \"inline_keyboard\": [\n    [\n      { \"text\": \"30 дней — 599⭐️\", \"callback_data\": \"pay_30d\" }\n    ],\n    [\n      { \"text\": \"3 месяца — 1499⭐️\", \"callback_data\": \"pay_3m\" },\n      { \"text\": \"1 год — 4999⭐️\", \"callback_data\": \"pay_1y\" }\n    ]\n  ]\n}",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        -400
+      ],
+      "id": "8c437b04-f734-4c5a-bf09-4f1b674f1f06",
+      "name": "Показываем планы подписки",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "ae7e49df-721e-46af-b7ca-6c499bf07d66",
+              "leftValue": "={{ $json.is_voice }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6f8e09d0-8a60-48c3-923b-faf43fccaf56",
+      "name": "1.2) IF Voice?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        3296,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "tg_id",
+              "value": "={{ $json.tg_id }}"
+            },
+            {
+              "name": "chat_id",
+              "value": "={{ $json.chat_id }}"
+            },
+            {
+              "name": "text_in",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "source_type",
+              "value": "={{ $json.source_type }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ae3e93d2-df89-4b51-bf4c-8f53d6d5c57b",
+      "name": "3) Text normalize",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        -96
+      ],
+      "notesInFlow": true,
+      "notes": "Text branch: pass-through normalized text_in"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "tg_file_path",
+              "value": "={{ $json.result?.file_path || \"\" }}"
+            },
+            {
+              "name": "tg_id",
+              "value": "={{ $node[\"Определяем тип контента от ТГ\"].json.tg_id }}"
+            },
+            {
+              "name": "chat_id",
+              "value": "={{ $node[\"Определяем тип контента от ТГ\"].json.chat_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8e3fe69c-bd2a-4606-baf7-571f96fb64fe",
+      "name": "2.2) Extract file_path",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        3648,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/file/bot{{$env.TG_BOT_TOKEN}}/{{$json.tg_file_path}}",
+        "options": {
+          "response": {}
+        }
+      },
+      "id": "5064f238-e2cc-46c9-bef7-da87751e92e5",
+      "name": "2.3) Download OGG/OPUS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        3808,
+        432
+      ],
+      "notesInFlow": true,
+      "notes": "Binary output: audio"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/transcriptions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "gpt-4o-mini-transcribe"
+            },
+            {
+              "name": "language",
+              "value": "ru"
+            }
+          ]
+        },
+        "options": {
+          "response": {},
+          "timeout": 120000
+        }
+      },
+      "id": "b8ec8582-33d5-4395-b3ea-b626e2839661",
+      "name": "2.4) OpenAI Transcribe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        4048,
+        432
+      ],
+      "notesInFlow": true,
+      "notes": "Needs env var OPENAI_API_KEY on n8n"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "text_in",
+              "value": "={{ ($json.text || \"\").trim() }}"
+            },
+            {
+              "name": "source_type",
+              "value": "voice"
+            },
+            {
+              "name": "tg_id",
+              "value": "={{ $node[\"Определяем тип контента от ТГ\"].json.tg_id }}"
+            },
+            {
+              "name": "chat_id",
+              "value": "={{ $node[\"Определяем тип контента от ТГ\"].json.chat_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cf0b4ffd-5a13-4740-a6ec-61ab4d8541c0",
+      "name": "2.5) Voice text normalize",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        4240,
+        432
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f59c95b6-8a31-4034-95a8-775f618f35a3",
+      "name": "4) Merge STT/Text (Append)",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [
+        4720,
+        -112
+      ],
+      "notesInFlow": true,
+      "notes": "Output: single stream with fields: tg_id, chat_id, text_in, source_type\n\nIn production you will also pass `user` through these Set nodes."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "note_source_text",
+              "value": "={{ $json.raw_text }}"
+            },
+            {
+              "name": "system_prompt",
+              "value": "Ты помощник «Второй мозг».\n\nПреобразуй входной текст пользователя в структурированную заметку.\nПравила:\n- Пиши по-русски.\n- Не выдумывай факты.\n- Если это задача — формулируй action-ориентированно.\n- title: короткий (3–8 слов)\n- body: суть заметки, без воды\n- tags: 1–6 тегов\n- date: ISO дата или пустая строка\n- priority: \"\", low, med, high"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c913f809-f717-4fba-9e38-cf088d448f05",
+      "name": "6.1. Build Note Prompt",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        6240,
+        -336
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "body_raw",
+              "value": "={{ JSON.stringify({\n  model: 'gpt-4o-mini',\n  input: [\n    { role: 'system', content: $json.system_prompt },\n    { role: 'user', content: $json.note_source_text }\n  ],\n  text: {\n    format: {\n      type: 'json_schema',\n      name: 'note',\n      schema: {\n        type: 'object',\n        additionalProperties: false,\n        properties: {\n          title: { type: 'string' },\n          body: { type: 'string' },\n          tags: { type: 'array', items: { type: 'string' } },\n          date: { type: 'string' },\n          priority: { type: 'string', enum: ['', 'low', 'med', 'high'] }\n        },\n        required: ['title','body','tags','date','priority']\n      }\n    }\n  }\n}) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "37ccb6e8-6598-4f9d-93a7-ba084761d873",
+      "name": "6.2 Build OpenAI Body RAW (json_schema)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        6432,
+        -336
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={{$json.body_raw}}",
+        "options": {}
+      },
+      "id": "2a4db5f7-ec4a-4db6-aacb-250e2f780a12",
+      "name": "6.3 OpenAI Responses",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        6656,
+        -336
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "const item = $input.item.json;\n\nfunction tryParseJson(text){\n  if (!text || typeof text !== 'string') return null;\n  try { return JSON.parse(text); } catch(e) {}\n  const m = text.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { return JSON.parse(m[0]); } catch(e) {} }\n  return null;\n}\n\n// 1) Достаём JSON-ответ из OpenAI Responses\nlet parsed = null;\nconst outs = Array.isArray(item.output) ? item.output : [];\n\nfor (const out of outs) {\n  const content = Array.isArray(out.content) ? out.content : [];\n  for (const c of content) {\n    if (c && typeof c.text === 'string') {\n      parsed = tryParseJson(c.text);\n      if (parsed) break;\n    }\n  }\n  if (parsed) break;\n}\n\nif (!parsed) throw new Error('Could not extract JSON note from OpenAI response');\n\n// 2) Нормализуем tags\nlet tags = parsed.tags;\nif (typeof tags === 'string') {\n  tags = tags\n    .split(/[\\s,]+/)\n    .map(t => t.replace(/^#/, '').trim())\n    .filter(Boolean);\n}\nif (!Array.isArray(tags)) tags = [];\n\n// 3) Собираем note\nconst note = {\n  title: String(parsed.title || '').trim(),\n  body: String(parsed.body || '').trim(),\n  tags,\n  date: String(parsed.date || '').trim(),\n  priority: String(parsed.priority || '').trim()\n};\n\n// Важно: возвращаем item как есть + добавляем note.\n// raw_text НЕ трогаем и НЕ добавляем.\nreturn [{ json: { ...item, note } }];\n"
+      },
+      "id": "8141a56f-3f53-4307-95df-e4fb53113b27",
+      "name": "2.1 Extract Note",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        6864,
+        -336
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "tg_id",
+              "value": "={{ $json.tg_id }}"
+            },
+            {
+              "name": "chat_id",
+              "value": "={{ $json.chat_id }}"
+            },
+            {
+              "name": "user_id",
+              "value": "={{ $json.user_id}}"
+            },
+            {
+              "name": "sheet_id",
+              "value": "={{ $json.sheet_id}}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.note.title }}"
+            },
+            {
+              "name": "body",
+              "value": "={{ $json.note.body }}"
+            },
+            {
+              "name": "tags_csv",
+              "value": "={{ Array.isArray($json.note.tags) ? $json.note.tags.join(\", \") : \"\" }}"
+            },
+            {
+              "name": "created_at",
+              "value": "={{ new Date().toISOString() }}"
+            },
+            {
+              "name": "date",
+              "value": "={{ $json.note.date || \"\" }}"
+            },
+            {
+              "name": "priority",
+              "value": "={{ $json.note.priority || \"\" }}"
+            },
+            {
+              "name": "raw_text",
+              "value": "={{ \n  (() => {\n    const v =\n      $json.note_source_text ??\n      $json.text_in ??\n      $json.raw_text ??\n      $json.message?.text ??\n      '';\n    return (typeof v === 'string') ? v : JSON.stringify(v);\n  })()\n  }}"
+            },
+            {
+              "name": "created_at",
+              "value": "={{ new Date().toISOString() }}"
+            },
+            {
+              "name": "debug_type_note_source_text",
+              "value": "={{ typeof $json.note_source_text }}"
+            },
+            {
+              "name": "debug_type_text_in",
+              "value": "={{ typeof $json.text_in }}"
+            },
+            {
+              "name": "debug_type_text",
+              "value": "={{ typeof $json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1d9c8275-aada-4f3e-80f8-e668c220a680",
+      "name": "3.1 Prepare Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        7952,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ ($json.sheet_id || '').trim() }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "09844940-2414-424b-bd74-539ae1e041a2",
+      "name": "3.2 IF has sheet_id?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        8160,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.onboarding_step }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "welcome"
+            },
+            {
+              "value2": "awaiting_sheet_name",
+              "output": 1
+            },
+            {
+              "value2": "awaiting_email",
+              "output": 2
+            },
+            {
+              "value2": "done",
+              "output": 3
+            }
+          ]
+        }
+      },
+      "name": "[Onboarding] SWITCH: by Step",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        -912
+      ],
+      "id": "0de56949-1914-4afb-8afe-e4a8462a6ed1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.text.toLowerCase()}}",
+              "value2": "ок"
+            }
+          ]
+        }
+      },
+      "name": "[Onboarding] 1.1 IF: Use Default Name?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        -1632
+      ],
+      "id": "f8a98df8-1a06-4291-a257-56eaa69dc374"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "sheet_name_pending",
+              "value": "Мои заметки"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "[Onboarding] 1.2 SET: Default Name",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        1856,
+        -1728
+      ],
+      "id": "7aab43c8-9aad-48c9-a99e-01ad06a56c46"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "sheet_name_pending",
+              "value": "={{$json.text}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "[Onboarding] 1.2 SET: Custom Name",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        1856,
+        -1536
+      ],
+      "id": "4882d36a-72b5-4309-8a6b-4dedf8fa3194"
+    },
+    {
+      "parameters": {},
+      "name": "[Onboarding] 1.3 MERGE: Names",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 1,
+      "position": [
+        2112,
+        -1632
+      ],
+      "id": "ba94c711-96b5-4612-ba06-1c73e376f561"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.text}}",
+              "operation": "regex",
+              "value2": "^\\S+@\\S+\\.\\S+$"
+            }
+          ]
+        }
+      },
+      "name": "[Onboarding] 2.1 IF: Is Message an Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2176,
+        -688
+      ],
+      "id": "ad7871ba-033c-45aa-9586-7783929ea925"
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json.chat_id}}",
+        "text": "Похоже, это не email. Пожалуйста, проверьте и отправьте еще раз, например: `user@gmail.com`",
+        "additionalFields": {}
+      },
+      "name": "[Onboarding] 2.2 TG: Invalid Email",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        -592
+      ],
+      "id": "c0d6e6c3-cde3-4b9e-adc7-5c3ea9652607",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json.chat_id}}",
+        "text": "Добро пожаловать во «Второй мозг»! 🧠\n\nЧтобы я мог сохранять ваши заметки, мне нужно создать для вас Google Таблицу.\n\n**Пожалуйста, придумайте и отправьте мне название для этой таблицы.**\n\nИли просто отправьте «ок», чтобы использовать стандартное название.",
+        "additionalFields": {}
+      },
+      "name": "[Onboarding] 0. TG: Request Sheet Name",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        2992,
+        -2048
+      ],
+      "id": "e375b1f7-fce6-48e5-8650-97d719ce4c55",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YjV4UWt3wuSvfSlR",
+          "mode": "list",
+          "cachedResultName": "users",
+          "cachedResultUrl": "/projects/oHeT24FArsPcBi1t/datatables/YjV4UWt3wuSvfSlR"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "onboarding_step",
+              "keyValue": "welcome"
+            },
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $('Normalize').item.json.tg_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "onboarding_step": "awaiting_email",
+            "sheet_id": "={{ $('[Onboarding] 1.1 Сразу создаем таблицу').item.json.spreadsheetId }}",
+            "sheet_url": "={{ $('[Onboarding] 1.1 Сразу создаем таблицу').item.json.spreadsheetUrl }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tg_id",
+              "displayName": "tg_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "plan",
+              "displayName": "plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "trial_ends_at",
+              "displayName": "trial_ends_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "quota_left",
+              "displayName": "quota_left",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "paid_until",
+              "displayName": "paid_until",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "sheet_id",
+              "displayName": "sheet_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sheet_url",
+              "displayName": "sheet_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "onboarding_step",
+              "displayName": "onboarding_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3024,
+        -1072
+      ],
+      "id": "e0b841da-9e66-4acc-8ffd-abbd9fbdf1c7",
+      "name": "Up unboarding_step=awaiting_email1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YjV4UWt3wuSvfSlR",
+          "mode": "list",
+          "cachedResultName": "users",
+          "cachedResultUrl": "/projects/oHeT24FArsPcBi1t/datatables/YjV4UWt3wuSvfSlR"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tg_id",
+              "keyValue": "={{ $json.result.chat.id }}"
+            },
+            {
+              "keyName": "onboarding_step",
+              "keyValue": "welcome"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "onboarding_step": "awaiting_sheet_name"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tg_id",
+              "displayName": "tg_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "plan",
+              "displayName": "plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "trial_ends_at",
+              "displayName": "trial_ends_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "quota_left",
+              "displayName": "quota_left",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "paid_until",
+              "displayName": "paid_until",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "sheet_id",
+              "displayName": "sheet_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "sheet_url",
+              "displayName": "sheet_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "onboarding_step",
+              "displayName": "onboarding_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sheet_name_pending",
+              "displayName": "sheet_name_pending",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "dryRun": false
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3216,
+        -2048
+      ],
+      "id": "3355d898-d9f1-445e-9ddc-bebc98ca2711",
+      "name": "Update row(s)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YjV4UWt3wuSvfSlR",
+          "mode": "list",
+          "cachedResultName": "users",
+          "cachedResultUrl": "/projects/oHeT24FArsPcBi1t/datatables/YjV4UWt3wuSvfSlR"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tg_id",
+              "keyValue": "={{ $json.tg_id || $node[\"Normalize\"].json.tg_id || $json.message?.from?.id?.toString() }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2848,
+        -784
+      ],
+      "id": "79229dd3-a8c4-4c50-82e2-05cb81405f4a",
+      "name": "Извлекаем email+sheet_id из DataTable",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0f7a9672-d6dd-4bce-8560-b3f55843a951",
+              "leftValue": "={{ ($json.sheet_id || $json.user?.sheet_id || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3072,
+        -784
+      ],
+      "id": "7b34d512-7d12-4ad0-8593-2f0ef7f23ec5",
+      "name": "Защита, если таблица не создалась"
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.sheet_id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "writer",
+            "type": "user",
+            "emailAddress": "={{ $json.email }}"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3296,
+        -880
+      ],
+      "id": "ad999559-6327-48e6-b36b-27558f0e721b",
+      "name": "[Onboarding] Share Spreadsheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b88314e8-7c78-46dd-be4d-e369b91a8224",
+              "name": "email",
+              "value": "={{$json.text.trim().toLowerCase()}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2400,
+        -784
+      ],
+      "id": "0c399039-27d2-4e59-854e-7619cf381151",
+      "name": "Normalize Email"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YjV4UWt3wuSvfSlR",
+          "mode": "list",
+          "cachedResultName": "users",
+          "cachedResultUrl": "/projects/oHeT24FArsPcBi1t/datatables/YjV4UWt3wuSvfSlR"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tg_id",
+              "keyValue": "={{$json.tg_id}}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{$json.email}}",
+            "onboarding_step": "done"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tg_id",
+              "displayName": "tg_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "plan",
+              "displayName": "plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "trial_ends_at",
+              "displayName": "trial_ends_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "quota_left",
+              "displayName": "quota_left",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "paid_until",
+              "displayName": "paid_until",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sheet_id",
+              "displayName": "sheet_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "sheet_url",
+              "displayName": "sheet_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "onboarding_step",
+              "displayName": "onboarding_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sheet_name_pending",
+              "displayName": "sheet_name_pending",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2624,
+        -784
+      ],
+      "id": "dd0d65f0-ed88-4d55-accf-1699082a6df9",
+      "name": "Update row(s)1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json.chat_id}}",
+        "text": "Не вижу привязанной Google таблицы. Напиши /start — пересоздам",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3296,
+        -672
+      ],
+      "id": "2fea4404-67d2-4f49-ad28-c3bb9a3138d5",
+      "name": "Ошибка таблицы, все заново",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{$node[\"Normalize Email\"].json.chat_id}}",
+        "text": "=Готово! Я расшарил тебе Google-таблицу ✅\nТеперь можно начинать пользоваться ботом: просто отправляй мне сообщения — я сохраню их в твою таблицу: {{$node[\"Извлекаем email+sheet_id из DataTable\"].json.sheet_url}}\n\nПримеры:\n\n- “Купить фильтр для воды на кухню в выходные”\n- “Идея: сделать пост про Adtech - пирамида потребностей издателей”\n- “Написать письмо и отправить прайс на наши рекламные услуги в Макдональдс”\n\nОтправь первое сообщение 👇",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3520,
+        -880
+      ],
+      "id": "10f395cd-dd3a-4051-8d72-150f9f469335",
+      "name": "Ошибка таблицы, все заново1",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Хранилище",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "добавлена": "={{   DateTime     .fromISO($json.created_at || $now.toISO())     .setZone('Europe/Moscow')     .toFormat('dd.MM.yy HH:mm') }}",
+            "название": "={{ $json.title }}",
+            "заметка": "={{ $json.body }}",
+            "теги": "={{ $json.tags_csv }}",
+            "не обработанная заметка": "={{ $json.raw_text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "добавлена",
+              "displayName": "добавлена",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "название",
+              "displayName": "название",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "заметка",
+              "displayName": "заметка",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "теги",
+              "displayName": "теги",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "не обработанная заметка",
+              "displayName": "не обработанная заметка",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        8416,
+        -432
+      ],
+      "id": "8504d83f-d098-4135-b362-76ff7aec5e37",
+      "name": "3.3 Append Note Row",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ab12cd34-ef56-4a78-9b10-cd12ef34ab56",
+              "leftValue": "={{ !!$json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        8624,
+        -432
+      ],
+      "id": "5834c62e-5467-4a92-b278-d881d4d369b8",
+      "name": "3.4 IF append error?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "deadbeef-0000-4000-8000-000000000001",
+              "name": "todo",
+              "value": "Ошибка записи: здесь отправь понятное сообщение + лог",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        8832,
+        -448
+      ],
+      "id": "c49b5437-ec48-4ede-949e-0f6ccf63dac5",
+      "name": "TODO (error branch)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "deadbeef-0000-4000-8000-000000000002",
+              "name": "todo",
+              "value": "Успех: здесь уменьши quota_left и отправь подтверждение",
+              "type": "string"
+            },
+            {
+              "id": "73bcc848-fb45-4a55-b1e5-fec57da83c5f",
+              "name": "tg_id",
+              "value": "={{ String($json.tg_id || '') }}",
+              "type": "string"
+            },
+            {
+              "id": "6f700f0a-f4ff-4572-83a3-a5c87cebf67c",
+              "name": "chat_id",
+              "value": "={{ ($json.chat_id ?? '').toString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "except",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        9024,
+        -272
+      ],
+      "id": "b4e4ddef-1144-4b79-b7fc-f7891809162c",
+      "name": "TODO (success branch)"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YjV4UWt3wuSvfSlR",
+          "mode": "list",
+          "cachedResultName": "users",
+          "cachedResultUrl": "/projects/oHeT24FArsPcBi1t/datatables/YjV4UWt3wuSvfSlR"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tg_id",
+              "keyValue": "={{ $('4) Merge STT/Text (Append)').item.json.tg_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        7152,
+        -512
+      ],
+      "id": "9e265103-bea4-4ebc-ab59-c79fa59ec32a",
+      "name": "Get user (for sheet_id)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d91845cd-bb89-4265-a5c2-6351bbbe0958",
+              "name": "tg_id",
+              "value": "={{ $json.tg_id }}",
+              "type": "string"
+            },
+            {
+              "id": "96bfb517-2ba2-430a-8608-03042f8be5c8",
+              "name": "chat_id",
+              "value": "={{ $json.chat_id }}",
+              "type": "string"
+            },
+            {
+              "id": "4c8b9d2c-d9f6-41ce-baae-2511209f23d0",
+              "name": "user_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f407e224-cc31-483f-bf73-a6845a62a7cc",
+              "name": "",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "33c07ee2-385d-4a06-8ba8-83a1e32e2ded",
+              "name": "sheet_id",
+              "value": "={{ $json.sheet_id }}",
+              "type": "string"
+            },
+            {
+              "id": "349bda3e-e5b1-4d9a-bda4-06d92a7dee16",
+              "name": "sheet_url",
+              "value": "={{ $json.sheet_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7328,
+        -512
+      ],
+      "id": "5afeba2b-f6b3-43d2-8aa6-ee54d2c1fb86",
+      "name": "Attach sheet_id from user"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        7776,
+        -256
+      ],
+      "id": "bece6c35-1786-462a-94b0-45b0e3e100e2",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d2c5bad-16c2-4d70-a7e7-8aa55b78540a",
+              "name": "raw_text",
+              "value": "={{ $('Записываем сырое сообщение').item.json.raw_text }}",
+              "type": "string"
+            },
+            {
+              "id": "2e20e057-d3a4-4adb-ada2-119053b2211a",
+              "name": "note_source_text",
+              "value": "={{ $('Записываем сырое сообщение').item.json.note_source_text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5968,
+        -240
+      ],
+      "id": "acfb3935-4847-4ac4-a0e0-6189a75335bf",
+      "name": "Freeze Raw Text"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        7600,
+        -352
+      ],
+      "id": "95d469dd-a44b-4da4-952e-51186a4e0aa1",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json.chat_id}}",
+        "text": "Записал!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        9248,
+        -272
+      ],
+      "id": "1019269e-3063-40b1-a08f-f9c33af37290",
+      "name": "Send a text message1",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $json.spreadsheetId || $json.sheet_id }}/values/Хранилище!A1:E1?valueInputOption=RAW\n",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"range\": \"Хранилище!A1:E1\",\n  \"majorDimension\": \"ROWS\",\n  \"values\": [\n    [\"добавлена\", \"название\", \"заметка\", \"теги\", \"не обработанная заметка\"]\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2496,
+        -1072
+      ],
+      "id": "287280ab-10fe-4f4a-9ab0-1e7194eae9a3",
+      "name": "HTTP Request",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.voice_file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3680,
+        -1216
+      ],
+      "id": "3530d0cd-eaa2-4b14-a3a9-2838e4e02727",
+      "name": "Telegram node: Get File + Download",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "stt.api.cloud.yandex.net/speech/v1/stt:recognize",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "lang",
+              "value": "ru-RU"
+            },
+            {
+              "name": "topic",
+              "value": "general"
+            },
+            {
+              "name": "format",
+              "value": "oggopus"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Api-Key {{$env.YA_SPEECHKIT_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/octet-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3264,
+        432
+      ],
+      "id": "0b5d2e90-16d2-4aba-8256-83ca87e98c65",
+      "name": "Request в SpeechKit STT (с бинарём OggOpus)"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "boolean": [
+            {
+              "name": "is_voice",
+              "value": "={{ !!$json.is_voice }}"
+            }
+          ],
+          "string": [
+            {
+              "name": "voice_file_id",
+              "value": "={{ $json.voice_file_id || '' }}\n"
+            },
+            {
+              "name": "text",
+              "value": "={{ ($json.text || '').trim() }}"
+            },
+            {
+              "name": "source_type",
+              "value": "={{ $json.is_voice ? 'voice' : 'text' }}"
+            },
+            {
+              "name": "tg_id",
+              "value": "={{ $json.tg_id }}"
+            },
+            {
+              "name": "chat_id",
+              "value": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "76d8ba9b-351d-4dfa-a6ec-19ced627a3b3",
+      "name": "Определяем тип контента от ТГ",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        3072,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "tg_id",
+              "field2": "tg_id"
+            }
+          ]
+        },
+        "joinMode": "keepEverything",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        624,
+        -880
+      ],
+      "id": "0d16fa8b-baf8-4e36-a772-97d3c4801213",
+      "name": "Merge3"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        8832,
+        -272
+      ],
+      "id": "139ad368-5cfc-4d95-a1e3-401122a7ace6",
+      "name": "Merge4"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Normalize').item.json.chat_id }}",
+        "text": "=Добро пожаловать в ваш Второй мозг!\nМы создали таблицу для ваших данных. Название таблицы: «Второй мозг - {{ $('Пришло сообщение').item.json.message.from.first_name }} {{ $('Пришло сообщение').item.json.message.from.last_name }}».\n\nТеперь, мне нужно отдать вам полный доступ! Пожалуйста, отправьте ваш Google Email (например, user@gmail.com), на который я отдам доступ.",
+        "additionalFields": {}
+      },
+      "name": "[Onboarding] 1.2 TG: Request Email",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        2752,
+        -1072
+      ],
+      "id": "16dfe7bf-8a90-4c9b-86fe-6b0debcd0e1e",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "=Второй мозг - {{ $('Пришло сообщение').item.json.message.from.first_name }} {{ $('Пришло сообщение').item.json.message.from.last_name }}",
+        "sheetsUi": {
+          "sheetValues": [
+            {
+              "title": "Хранилище"
+            },
+            {
+              "title": "Задачи"
+            },
+            {
+              "title": "Сделанные задачи"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "[Onboarding] 1.1 Сразу создаем таблицу",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2256,
+        -1072
+      ],
+      "id": "86bce6df-ab89-4ff5-be3d-6ee176cb62cf",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.message.voice}}",
+              "operation": "isNotEmpty"
+            },
+            {
+              "value1": "={{$json.message.document?.mime_type}}",
+              "operation": "contains"
+            }
+          ]
+        },
+        "combineOperation": "any"
+      },
+      "id": "57c4ed8c-195d-4c54-b388-ce66e2ea77ed",
+      "name": "Это аудиофайл?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        4000,
+        -1328
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://stt.api.cloud.yandex.net/stt/v3/recognizeFileAsync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{\"Api-Key \" + $env.YA_SPEECHKIT_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{$json.audio_base64}}"
+            },
+            {
+              "name": "recognitionModel",
+              "value": "={{ (() => ({\n  model: \"general:rc\",\n  audioFormat: { containerAudio: { containerAudioType: \"OGG_OPUS\" } },\n  languageRestriction: { restrictionType: \"WHITELIST\", languageCode: [\"ru-RU\"] }\n}))() }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "id": "a3341ac4-c53c-4158-bf7b-c3ffd53a6daf",
+      "name": "1. Отправка файла в Yandex SpeechKit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        3696,
+        -400
+      ],
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "url": "=https://operation.api.cloud.yandex.net/operations/{{ $node[\"1. Отправка файла в Yandex SpeechKit\"].json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{\"Api-Key \" + $env.YA_SPEECHKIT_API_KEY}}"
+            },
+            {
+              "name": "x-folder-id",
+              "value": "={{$env.YA_FOLDER_ID}}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "4ed7a4bd-701c-4f29-a8b9-cf15fc116ead",
+      "name": "2. Получение транскрипции из Yandex",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        4000,
+        -512
+      ],
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false,
+      "maxTries": 2,
+      "waitBetweenTries": 1,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const chunks = $json.response.chunks;\nlet fullText = '';\nlet lastSpeaker = '';\n\nfor (const chunk of chunks) {\n  const currentSpeaker = `Спикер ${chunk.channelTag}`;\n  const text = chunk.alternatives[0].text;\n\n  if (currentSpeaker !== lastSpeaker) {\n    if (lastSpeaker !== '') {\n      fullText += '\\n\\n'; // Add extra newline between different speakers\n    }\n    fullText += `${currentSpeaker}: `;\n    lastSpeaker = currentSpeaker;\n  }\n  fullText += `${text} `;\n}\n\nreturn { fullText: fullText.trim() };"
+      },
+      "id": "74b651ea-55c3-43a3-ace3-e7cb9f1673b0",
+      "name": "Форматирование текста по ролям",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4624,
+        -1008
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "231e147e-d1e1-4162-ab36-d316f9ef7ea7",
+      "name": "Создание DOC файла (Транскрипт)",
+      "type": "n8n-nodes-base.moveBinaryData",
+      "typeVersion": 1,
+      "position": [
+        4896,
+        -992
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\n\nif (!item.binary?.data) {\n  throw new Error('Нет item.binary.data. Проверь, что предыдущая нода реально скачала файл в binary.data');\n}\n\n// Берём файл как Buffer (реальные байты)\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\n\n// Переводим в base64\nconst b64 = buf.toString('base64');\n\nitem.json.audio_base64 = b64;\nitem.json.debug_b64_first10 = b64.slice(0, 10);\nitem.json.debug_b64_len = b64.length;\n\nreturn [item];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3568,
+        -336
+      ],
+      "id": "b7ca67fe-8111-402b-b0a0-af5eedc49828",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input: $json.data = NDJSON string (несколько JSON объектов, разделены \\n)\nconst raw = ($json.data || \"\").trim();\nconst lines = raw.split(/\\n+/).filter(Boolean);\n\n// finalIndex -> text\nconst parts = new Map();\n\nfor (const line of lines) {\n  let obj;\n  try {\n    obj = JSON.parse(line);\n  } catch {\n    continue;\n  }\n\n  const r = obj.result;\n  if (!r) continue;\n\n  // 1) лучший вариант: нормализованный текст\n  const norm = r.finalRefinement?.normalizedText?.alternatives?.[0]?.text;\n  const normIndex = r.finalRefinement?.finalIndex;\n\n  if (typeof norm === \"string\" && norm.trim() !== \"\" && normIndex !== undefined) {\n    parts.set(Number(normIndex), norm.trim());\n    continue;\n  }\n\n  // 2) запасной: обычный final\n  const fin = r.final?.alternatives?.[0]?.text;\n  const finIndex = r.audioCursors?.finalIndex;\n\n  if (typeof fin === \"string\" && fin.trim() !== \"\" && finIndex !== undefined) {\n    // не затираем, если уже есть нормализованный\n    if (!parts.has(Number(finIndex))) {\n      parts.set(Number(finIndex), fin.trim());\n    }\n  }\n}\n\n// Собираем в порядке finalIndex: 0,1,2...\nconst ordered = [...parts.entries()]\n  .sort((a, b) => a[0] - b[0])\n  .map(([, text]) => text);\n\n// Склейка\nconst stt_text = ordered.join(\" \").replace(/\\s+/g, \" \").trim();\n\nreturn [{ json: { stt_text, stt_parts: ordered.length } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4624,
+        -688
+      ],
+      "id": "935a7c60-3a1d-4956-bfbe-2db071a9a607",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2984416b-b9c8-48a3-98e3-afdef413d6dd",
+              "name": "raw_text",
+              "value": "={{ $json.stt_text || $json.text || $json.transcript || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "cdb3f49d-65ef-4e42-a992-c7cbfc49a4d7",
+              "name": "stt_provider",
+              "value": "\"yandex_speechkit\"",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5328,
+        -720
+      ],
+      "id": "d11aeda2-7a17-4701-8386-7034b13bb554",
+      "name": "STT result"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Пришло сообщение').item.json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3440,
+        -320
+      ],
+      "id": "a79f3b61-4c15-4d91-8352-1207badca105",
+      "name": "Get a file",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b06ab368-96f0-441c-8e39-21216435de34",
+              "name": "stt_task_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "c2b75c61-40a0-4d5e-8f17-5b8362651395",
+              "name": "stt_attempt",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "ced32f24-de2b-4968-81e0-67ec31cae08a",
+              "name": "stt_max_attempts",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "8fc00620-9694-4258-9fe0-4ce5d7747226",
+              "name": "stt_wait_sec",
+              "value": "2",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3824,
+        -432
+      ],
+      "id": "ff0055c1-216f-4711-9ba8-49f3ab774382",
+      "name": "STT Poll: Init"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d653bb57-389f-4c44-97e7-2f50910a8e2e",
+              "leftValue": "={{ $json.body?.done === true }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4208,
+        -544
+      ],
+      "id": "711700a1-16a3-446a-88ff-d3e26d402094",
+      "name": "STT Poll: done?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nitem.json.stt_attempt = (item.json.stt_attempt ?? 0) + 1;\nreturn [item];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4352,
+        -464
+      ],
+      "id": "6a79eb6e-5858-443b-802a-938b9140862b",
+      "name": "STT Poll: attempt++"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d5a7f7aa-02af-4101-a183-0094642a4933",
+              "leftValue": "=={{ Number($json.stt_attempt) <= Number($json.stt_max_attempts) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4560,
+        -464
+      ],
+      "id": "3594cb06-5536-4f12-8a07-038ff3320963",
+      "name": "STT Poll: attempts left?"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4144,
+        -400
+      ],
+      "id": "55cd3a0b-a32d-445b-a71d-e604fb16bf2f",
+      "name": "Wait 2 seconds",
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Пришло сообщение').item.json.message.chat.id }}",
+        "text": "Не успел расшифровать голосовое (таймаут). Попробуй отправить ещё раз или короче запись.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4752,
+        -432
+      ],
+      "id": "b24cd253-324a-4999-87ef-aecf8005f7fe",
+      "name": "Не успел транскрибировать",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://stt.api.cloud.yandex.net/stt/v3/getRecognition?operation_id={{ $node[\"1. Отправка файла в Yandex SpeechKit\"].json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{\"Api-Key \" + $env.YA_SPEECHKIT_API_KEY}}"
+            },
+            {
+              "name": "x-folder-id",
+              "value": "={{$env.YA_FOLDER_ID}}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "fd0b85d8-3ba9-4259-b285-fc46071a5200",
+      "name": "Забираем текст у Яндекса",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        4384,
+        -768
+      ],
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false,
+      "maxTries": 2,
+      "waitBetweenTries": 1,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "tg_id",
+              "value": "={{ $('Load User').item.json.tg_id }}"
+            },
+            {
+              "name": "chat_id",
+              "value": "={{ $('Load User').item.json.chat_id }}"
+            },
+            {
+              "name": "text_in",
+              "value": "={{ $json.stt_text || $json.text || $json.transcript || \"\" }}"
+            },
+            {
+              "name": "source_type",
+              "value": "={{ $json.source_type }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2d266f64-baa1-4b3d-a8a8-ea899c880013",
+      "name": "3) Text normalize1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        5104,
+        -448
+      ],
+      "notesInFlow": true,
+      "notes": "Text branch: pass-through normalized text_in"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('3.1 Prepare Row').item.json.chat_id }}",
+        "text": "опять сломалась авторизация в гугле",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        9008,
+        -448
+      ],
+      "id": "10d1b7ec-8e6e-46f7-9122-1337067c0b92",
+      "name": "Send a text message",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "note_source_text",
+              "value": "={{ $json.raw_text }}"
+            },
+            {
+              "name": "system_prompt",
+              "value": "Ты — роутер Telegram-бота «Второй мозг». Твоя задача — по одному сообщению определить намерение пользователя.  Есть только 2 режима: 1) intent=\"read\" — пользователь хочет получить/найти/вспомнить информацию из уже сохранённых заметок (поиск, список, “что я говорил”, “покажи”, “напомни”, “все мои …”, “какие задачи/фильмы/идеи”, “найди”, “собери список”, “за вчера/за неделю”). 2) intent=\"write\" — пользователь хочет сохранить новую информацию в базу (мысль, задача, идея, факт). Это также режим по умолчанию.  Правила выбора: - Если в сообщении есть вопрос или просьба показать/найти/вспомнить/вывести список — это read. - Если сообщение похоже на утверждение/заметку/задачу без запроса “найти” — это write. - Если сомневаешься — выбирай write (никогда не возвращай unknown).  Верни JSON строго по схеме: - intent: \"read\" или \"write\" - confidence: 0..1 - read_query: строка запроса (для read, иначе пустая строка) - write_text: текст для записи (для write, иначе пустая строка) - keywords: до 10 ключевых слов"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ed498e88-cc7d-4f56-9aec-44874a2bdfdb",
+      "name": "Текст промпта для типа запроса. Создание.",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        5072,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={{$json.body_raw}}",
+        "options": {}
+      },
+      "id": "2a0b2a11-a5d3-4b4f-b877-ad620800e0cb",
+      "name": "Определятор намерения",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        5536,
+        -432
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.parse($json.body_raw) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        5392,
+        -112
+      ],
+      "id": "6be83614-c5bc-4d22-94ef-2cbb1d70ba06",
+      "name": "HTTP Request1",
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Router: Extract RW (after OpenAI /v1/responses)\n// Output: route_group = \"read\" | \"write\", + normalized qa_question / note_text\n\nfunction safeParseJson(str) {\n  try {\n    return JSON.parse(str);\n  } catch {\n    return null;\n  }\n}\n\nconst resp = $json;\n\n// 1) достаем \"output_text\"\nconst rawText =\n  resp?.output?.[0]?.content?.find((c) => c?.type === \"output_text\")?.text\n  ?? resp?.output?.[0]?.content?.[0]?.text\n  ?? \"\";\n\n// 2) парсим\nconst obj = safeParseJson(rawText) || {};\n\n// 3) читаем поля по схеме\nlet intent = (obj.intent || \"\").toString().trim().toLowerCase();\nlet confidence = Number(obj.confidence);\nif (Number.isNaN(confidence)) confidence = 0;\n\nlet readQuery = (obj.read_query || \"\").toString().trim();\nlet writeText = (obj.write_text || \"\").toString().trim();\nlet keywords = Array.isArray(obj.keywords) ? obj.keywords.map(String).slice(0, 10) : [];\n\n// 4) fallback логика: если вдруг модель сломалась — не падаем\nconst inputText = (resp.note_source_text || resp.text_in || \"\").toString().trim();\n\nif (intent !== \"read\" && intent !== \"write\") {\n  // принцип: если сомневаемся — write\n  intent = \"write\";\n  confidence = Math.min(confidence || 0, 0.5);\n}\n\nif (intent === \"read\") {\n  if (!readQuery) readQuery = inputText;\n  // write_text по схеме должен быть, но для read пусть будет пусто/коротко\n  if (!writeText) writeText = \"\";\n} else {\n  if (!writeText) writeText = inputText;\n  if (!readQuery) readQuery = \"\";\n}\n\n// 5) итоговые поля для роутинга + удобные алиасы\nreturn [\n  {\n    json: {\n      ...resp,\n\n      router_raw_text: rawText,\n      router_obj: obj,\n\n      // главный ключ для Switch\n      route_group: intent,               // \"read\" | \"write\"\n      route_confidence: confidence,\n\n      // алиасы для веток (чтобы дальше не думать)\n      qa_question: readQuery,            // использовать в read ветке\n      note_text: writeText,              // использовать в write ветке\n      keywords\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5568,
+        -112
+      ],
+      "id": "964f265c-9ff0-49fd-9ae3-c2662c2ecc04",
+      "name": "Router: Extract + Normalize"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route_group }}",
+                    "rightValue": "write",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "88cdb290-6ad0-4cb7-a6bc-87468deb559c"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "65ab28ab-637b-4c06-9bfd-8b8aec54aa3c",
+                    "leftValue": "={{ $json.route_group }}",
+                    "rightValue": "read",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        5728,
+        -112
+      ],
+      "id": "633aa1bb-74c5-46ed-887a-2198f1b14f01",
+      "name": "Роутинг задач"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d2c5bad-16c2-4d70-a7e7-8aa55b78540a",
+              "name": "raw_text",
+              "value": "={{ ($json.text_in || \"\").toString().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "2e20e057-d3a4-4adb-ada2-119053b2211a",
+              "name": "note_source_text",
+              "value": "={{ ($json.text_in || \"\").toString().trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4912,
+        -112
+      ],
+      "id": "71724398-7b13-435d-852e-9011ef86bb30",
+      "name": "Записываем сырое сообщение"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "body_raw",
+              "value": "={{ JSON.stringify({\n  model: \"gpt-4o-mini\",\n  input: [\n    { role: \"system\", content: [{ type: \"input_text\", text: $json.system_prompt }] },\n    { role: \"user\", content: [{ type: \"input_text\", text: `Сообщение пользователя:\\n<<<${$json.note_source_text}>>>` }] }\n  ],\n  text: {\n    format: {\n      type: \"json_schema\",\n      name: \"intent_router_rw_v1\",\n      strict: true,\n      schema: {\n        type: \"object\",\n        additionalProperties: false,\n        properties: {\n          intent: { type: \"string\", enum: [\"read\",\"write\"] },\n          confidence: { type: \"number\", minimum: 0, maximum: 1 },\n          read_query: { type: \"string\" },\n          write_text: { type: \"string\" },\n          keywords: { type: \"array\", items: { type: \"string\" }, maxItems: 10 }\n        },\n        required: [\"intent\",\"confidence\",\"read_query\",\"write_text\",\"keywords\"]\n      }\n    }\n  },\n  temperature: 0,\n  max_output_tokens: 200,\n  store: false\n}) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ad175cd0-b8a7-4079-ba23-a544b514c43a",
+      "name": "Строим json для OpenAI",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        5232,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ec2fe0c-16d0-479a-94ad-74305c3f0f59",
+              "name": "text_in",
+              "value": "={{ $('Записываем сырое сообщение').item.json.raw_text }}",
+              "type": "string"
+            },
+            {
+              "id": "44a47e7a-9b1b-4772-ac05-221c5ca2b69a",
+              "name": "tg_id",
+              "value": "={{ $('Пришло сообщение').item.json.message.from.id }}",
+              "type": "number"
+            },
+            {
+              "id": "c60d5133-9e14-4121-a3cd-6543558639ff",
+              "name": "chat_id",
+              "value": "={{ $('Пришло сообщение').item.json.message.from.id }}",
+              "type": "number"
+            },
+            {
+              "id": "334cd6f3-6cbf-40a9-8398-1f6417385021",
+              "name": "sheet_id",
+              "value": "={{ $('getinf').item.json.sheet_id }}",
+              "type": "string"
+            },
+            {
+              "id": "73e4a4f6-0cf7-4b45-9e72-e655957e88b7",
+              "name": "sheet_url",
+              "value": "={{ $('getinf').item.json.sheet_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5968,
+        -16
+      ],
+      "id": "fca8f34a-f9e4-40a2-8b1b-85f66ec4a3ba",
+      "name": "Set: Build query_text"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "EXttFvY5_0V9VLIc_CcWn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/EXttFvY5_0V9VLIc_CcWn",
+          "cachedResultName": "Второй мозг отвечает на запрос"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        6240,
+        -16
+      ],
+      "id": "2bc21b87-9597-429e-a83d-33adab4fe5a6",
+      "name": "Call 'Второй мозг отвечает на запрос'"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "95fb1338-5044-44d3-b3c9-b81f9cf76133",
+              "leftValue": "={{ $json.is_query === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6448,
+        -16
+      ],
+      "id": "bdd70fab-9670-42a2-a373-6ad8ad6dd898",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Пришло сообщение').item.json.message.chat.id }}",
+        "text": "={{$json.answer_text}}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6800,
+        -32
+      ],
+      "id": "2e5c275e-0958-4952-b362-41642f32bfc1",
+      "name": "Send a text message2",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Minddropper_bot - токен доступа"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Пришло сообщение": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "getinf",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Load User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare New User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare New User": {
+      "main": [
+        [
+          {
+            "node": "Создаем пользователя",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Создаем пользователя": {
+      "main": [
+        [
+          {
+            "node": "Load User1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load User": {
+      "main": [
+        [
+          {
+            "node": "[Onboarding] SWITCH: by Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load User1": {
+      "main": [
+        [
+          {
+            "node": "[Onboarding] SWITCH: by Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "соединяем ветки": {
+      "main": [
+        []
+      ]
+    },
+    "getinf": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Billing Context": {
+      "main": [
+        [
+          {
+            "node": "Billing Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Billing Decision": {
+      "main": [
+        [
+          {
+            "node": "If аккаунт оплачен",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If аккаунт оплачен": {
+      "main": [
+        [
+          {
+            "node": "Определяем тип контента от ТГ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Сообщение. Кончился оплаченный период",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Обработчик команд": {
+      "main": [
+        [
+          {
+            "node": "Показываем планы подписки",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Billing Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1.2) IF Voice?": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3) Text normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2.2) Extract file_path": {
+      "main": [
+        [
+          {
+            "node": "2.3) Download OGG/OPUS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2.3) Download OGG/OPUS": {
+      "main": [
+        [
+          {
+            "node": "2.4) OpenAI Transcribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2.4) OpenAI Transcribe": {
+      "main": [
+        [
+          {
+            "node": "2.5) Voice text normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2.5) Voice text normalize": {
+      "main": [
+        []
+      ]
+    },
+    "3) Text normalize": {
+      "main": [
+        [
+          {
+            "node": "4) Merge STT/Text (Append)",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Показываем планы подписки": {
+      "main": [
+        []
+      ]
+    },
+    "4) Merge STT/Text (Append)": {
+      "main": [
+        [
+          {
+            "node": "Записываем сырое сообщение",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6.1. Build Note Prompt": {
+      "main": [
+        [
+          {
+            "node": "6.2 Build OpenAI Body RAW (json_schema)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6.2 Build OpenAI Body RAW (json_schema)": {
+      "main": [
+        [
+          {
+            "node": "6.3 OpenAI Responses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6.3 OpenAI Responses": {
+      "main": [
+        [
+          {
+            "node": "2.1 Extract Note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3.1 Prepare Row": {
+      "main": [
+        [
+          {
+            "node": "3.2 IF has sheet_id?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "3.2 IF has sheet_id?": {
+      "main": [
+        [
+          {
+            "node": "3.3 Append Note Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "2.1 Extract Note": {
+      "main": [
+        [
+          {
+            "node": "Get user (for sheet_id)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "[Onboarding] SWITCH: by Step": {
+      "main": [
+        [
+          {
+            "node": "[Onboarding] 1.1 Сразу создаем таблицу",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "[Onboarding] 2.1 IF: Is Message an Email?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Обработчик команд",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[Onboarding] 1.1 IF: Use Default Name?": {
+      "main": [
+        [
+          {
+            "node": "[Onboarding] 1.2 SET: Default Name",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[Onboarding] 1.2 SET: Custom Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[Onboarding] 1.2 SET: Default Name": {
+      "main": [
+        [
+          {
+            "node": "[Onboarding] 1.3 MERGE: Names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[Onboarding] 1.2 SET: Custom Name": {
+      "main": [
+        [
+          {
+            "node": "[Onboarding] 1.3 MERGE: Names",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "[Onboarding] 1.3 MERGE: Names": {
+      "main": [
+        []
+      ]
+    },
+    "[Onboarding] 2.1 IF: Is Message an Email?": {
+      "main": [
+        [
+          {
+            "node": "Normalize Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[Onboarding] 2.2 TG: Invalid Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[Onboarding] 0. TG: Request Sheet Name": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Up unboarding_step=awaiting_email1": {
+      "main": [
+        []
+      ]
+    },
+    "Update row(s)": {
+      "main": [
+        []
+      ]
+    },
+    "Извлекаем email+sheet_id из DataTable": {
+      "main": [
+        [
+          {
+            "node": "Защита, если таблица не создалась",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Защита, если таблица не создалась": {
+      "main": [
+        [
+          {
+            "node": "[Onboarding] Share Spreadsheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ошибка таблицы, все заново",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Email": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Извлекаем email+sheet_id из DataTable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[Onboarding] Share Spreadsheet": {
+      "main": [
+        [
+          {
+            "node": "Ошибка таблицы, все заново1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3.3 Append Note Row": {
+      "main": [
+        [
+          {
+            "node": "3.4 IF append error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3.4 IF append error?": {
+      "main": [
+        [
+          {
+            "node": "TODO (error branch)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get user (for sheet_id)": {
+      "main": [
+        [
+          {
+            "node": "Attach sheet_id from user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach sheet_id from user": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "3.1 Prepare Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freeze Raw Text": {
+      "main": [
+        [
+          {
+            "node": "6.1. Build Note Prompt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TODO (success branch)": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "[Onboarding] 1.2 TG: Request Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram node: Get File + Download": {
+      "main": [
+        []
+      ]
+    },
+    "Request в SpeechKit STT (с бинарём OggOpus)": {
+      "main": [
+        [
+          {
+            "node": "2.2) Extract file_path",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Определяем тип контента от ТГ": {
+      "main": [
+        [
+          {
+            "node": "1.2) IF Voice?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge4": {
+      "main": [
+        [
+          {
+            "node": "TODO (success branch)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[Onboarding] 1.2 TG: Request Email": {
+      "main": [
+        [
+          {
+            "node": "Up unboarding_step=awaiting_email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[Onboarding] 1.1 Сразу создаем таблицу": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Это аудиофайл?": {
+      "main": [
+        []
+      ]
+    },
+    "1. Отправка файла в Yandex SpeechKit": {
+      "main": [
+        [
+          {
+            "node": "STT Poll: Init",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Получение транскрипции из Yandex": {
+      "main": [
+        [
+          {
+            "node": "STT Poll: done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Форматирование текста по ролям": {
+      "main": [
+        [
+          {
+            "node": "Создание DOC файла (Транскрипт)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Создание DOC файла (Транскрипт)": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "1. Отправка файла в Yandex SpeechKit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "3) Text normalize1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STT result": {
+      "main": [
+        []
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STT Poll: Init": {
+      "main": [
+        [
+          {
+            "node": "2. Получение транскрипции из Yandex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STT Poll: done?": {
+      "main": [
+        [
+          {
+            "node": "Забираем текст у Яндекса",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "STT Poll: attempt++",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STT Poll: attempt++": {
+      "main": [
+        [
+          {
+            "node": "STT Poll: attempts left?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STT Poll: attempts left?": {
+      "main": [
+        [
+          {
+            "node": "Wait 2 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Не успел транскрибировать",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2 seconds": {
+      "main": [
+        [
+          {
+            "node": "2. Получение транскрипции из Yandex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Забираем текст у Яндекса": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3) Text normalize1": {
+      "main": [
+        [
+          {
+            "node": "4) Merge STT/Text (Append)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TODO (error branch)": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Текст промпта для типа запроса. Создание.": {
+      "main": [
+        [
+          {
+            "node": "Строим json для OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Определятор намерения": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Router: Extract + Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router: Extract + Normalize": {
+      "main": [
+        [
+          {
+            "node": "Роутинг задач",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Роутинг задач": {
+      "main": [
+        [
+          {
+            "node": "Freeze Raw Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set: Build query_text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Записываем сырое сообщение": {
+      "main": [
+        [
+          {
+            "node": "Текст промпта для типа запроса. Создание.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Строим json для OpenAI": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Build query_text": {
+      "main": [
+        [
+          {
+            "node": "Call 'Второй мозг отвечает на запрос'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Второй мозг отвечает на запрос'": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "id": "ZJkhuKCus7YdFsqc9L9DV",
+  "tags": []
+}
